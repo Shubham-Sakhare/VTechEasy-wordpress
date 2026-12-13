@@ -10,6 +10,10 @@ const PricingPage = lazy(() => import("./pages/PricingPage"));
 const BlogPage = lazy(() => import("./pages/BlogPage"));
 const ContactPage = lazy(() => import("./pages/ContactPage"));
 const DetailPage = lazy(() => import("./pages/DetailPage"));
+const ProductsPage = lazy(() => import("./pages/ProductsPage"));
+const ProductDetailPage = lazy(() => import("./pages/ProductDetailPage"));
+const AuthPage = lazy(() => import("./pages/AuthPage"));
+const DashboardPage = lazy(() => import("./pages/DashboardPage"));
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
 
 export default function App() {
@@ -33,6 +37,13 @@ export default function App() {
           <Route path="blog" element={<BlogPage />} />
           <Route path="blog/:slug" element={<DetailPage kind="blog" />} />
           <Route path="contact" element={<ContactPage />} />
+
+          {/* ── Products, Auth & Dashboard ── */}
+          <Route path="products" element={<ProductsPage />} />
+          <Route path="products/:id" element={<ProductDetailPage />} />
+          <Route path="auth" element={<AuthPage />} />
+          <Route path="dashboard" element={<DashboardPage />} />
+
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>

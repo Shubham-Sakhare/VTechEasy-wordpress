@@ -12,6 +12,7 @@ const PATHS = {
   Pricing: "/pricing",
   Blog: "/blog",
   Contact: "/contact",
+  Products: "/products",
 };
 function labelToPath(label) {
   return PATHS[label] || "#";
@@ -29,6 +30,7 @@ const fallback = {
       { label: "Home", url: "/", icon: "", children: [] },
       { label: "Services", url: "/services", icon: "", children: [] },
       { label: "Portfolio", url: "/portfolio", icon: "", children: [] },
+      { label: "Products", url: "/products", icon: "", children: [] },
       { label: "About", url: "/about", icon: "", children: [] },
       { label: "Pricing", url: "/pricing", icon: "", children: [] },
       { label: "Blog", url: "/blog", icon: "", children: [] },

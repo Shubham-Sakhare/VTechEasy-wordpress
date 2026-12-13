@@ -217,6 +217,10 @@ export const pageFallbacks = {
     hero: heroFrom(pricingPage.hero),
     sections: [sec("pricing_content", 1, pricingData)],
   },
+  // Product routes — no hero/sections needed (pages render independently)
+  products:  { hero: null, sections: [] },
+  auth:      { hero: null, sections: [] },
+  dashboard: { hero: null, sections: [] },
 };
 
 export const ctaFallback = {
