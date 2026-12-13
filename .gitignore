@@ -13,9 +13,8 @@
 /backend/*.log
 /backend/error_log
 
-# Frontend folder ignores (node_modules, dist, env files, editor files)
+# Frontend folder ignores (node_modules, env files, editor files)
 /Frontend/node_modules/
-/Frontend/dist/
 /Frontend/dist-ssr/
 /Frontend/.env
 /Frontend/.env.local
