@@ -1,0 +1,1 @@
+import{d as e,l as t}from"./index-OdqwVnSA.js";var n=e(t(),1),r=(0,n.createContext)({hero:null,sections:[],loading:!1,live:!1,enabled:!1});function i(){return(0,n.useContext)(r)}function a(e){return String(e||``).trim().toLowerCase().replace(/[^a-z0-9]+/g,`-`).replace(/^-|-$/g,``)}export{r as n,i as r,a as t};

@@ -32,7 +32,10 @@ export default function Layout() {
   const slug = pathToSlug(pathname);
   const fallback = pageFallbacks[slug] || { hero: null, sections: [] };
 
-  const knownPage = Object.prototype.hasOwnProperty.call(pageFallbacks, slug);
+  // Pages that are fully self-contained React pages (no WP hero/sections needed).
+  // Skip the vtech/v1/page API call for these so they never hang on a 404.
+  const skipApiPages = ["products", "auth", "dashboard"];
+  const knownPage = Object.prototype.hasOwnProperty.call(pageFallbacks, slug) && !skipApiPages.includes(slug);
   const page = usePageContent(knownPage ? slug : "", fallback);
   const layout = useLayout();
 
