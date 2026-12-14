@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, NavLink, useLocation } from "react-router-dom";
-import { FiChevronDown, FiArrowUpRight } from "react-icons/fi";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { FiChevronDown, FiArrowUpRight, FiUser, FiPackage, FiLogOut, FiLogIn, FiGrid } from "react-icons/fi";
 import { useLayout } from "../../hooks/useLayout";
+import { auth, logout } from "../../api/products.js";
 import Button from "../ui/Button";
 import Logo from "../ui/Logo";
 import DynIcon from "../ui/DynIcon";
@@ -96,6 +97,221 @@ function MobileNavItem({ link, idx, pathname, onClose }) {
         </a>
       )}
     </li>
+  );
+}
+
+/* ─────────────────────────────────────────────
+   MobileProfileSection — full-width profile
+   card in the mobile drawer.
+───────────────────────────────────────────── */
+function MobileProfileSection({ onClose }) {
+  const navigate  = useNavigate();
+  const [user, setUser]       = useState(() => auth.getUser());
+  const [loggedIn, setLoggedIn] = useState(() => auth.isLoggedIn());
+
+  useEffect(() => {
+    const sync = () => { setUser(auth.getUser()); setLoggedIn(auth.isLoggedIn()); };
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
+  }, []);
+
+  function handleLogout() {
+    logout();
+    setUser(null);
+    setLoggedIn(false);
+    onClose();
+    navigate("/");
+  }
+
+  const initials = user?.name
+    ? user.name.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase()
+    : "U";
+
+  if (!loggedIn) {
+    return (
+      <div className="mt-4 animate-slide-up" style={{ animationDelay: `${5 * 40}ms`, animationFillMode: "both" }}>
+        <Link
+          to="/auth"
+          onClick={onClose}
+          className="flex items-center justify-center gap-2 rounded-2xl border border-brand-purple/30 bg-brand-purple/10 px-4 py-3 text-sm font-semibold text-brand-purple transition-all hover:bg-brand-purple/20"
+        >
+          <FiLogIn size={16} /> Sign In / Register
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-4 animate-slide-up rounded-2xl border border-white/8 bg-white/[0.03] p-4"
+      style={{ animationDelay: `${5 * 40}ms`, animationFillMode: "both" }}>
+      {/* User info */}
+      <div className="flex items-center gap-3 mb-3">
+        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-brand-purple to-brand-blue text-sm font-bold text-white shrink-0">
+          {initials}
+        </span>
+        <div className="min-w-0">
+          <p className="text-sm font-semibold text-white truncate">{user?.name || "User"}</p>
+          <p className="text-xs text-muted truncate">{user?.email || ""}</p>
+        </div>
+      </div>
+      {/* Links */}
+      <div className="space-y-1">
+        <Link to="/dashboard" onClick={onClose}
+          className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm text-white/70 transition-all hover:bg-white/6 hover:text-white">
+          <FiGrid size={14} className="text-brand-purple" /> My Dashboard
+        </Link>
+        <Link to="/dashboard" onClick={onClose}
+          className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm text-white/70 transition-all hover:bg-white/6 hover:text-white">
+          <FiPackage size={14} className="text-brand-purple" /> My Purchases
+        </Link>
+      </div>
+      {/* Logout */}
+      <button onClick={handleLogout}
+        className="mt-2 flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm text-red-400 transition-all hover:bg-red-500/10 border-t border-white/6 pt-3">
+        <FiLogOut size={14} /> Sign Out
+      </button>
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────────
+   ProfileButton — avatar + dropdown for logged-in
+   user, or Sign In link for guests.
+───────────────────────────────────────────── */
+function ProfileButton({ onNavigate }) {
+  const navigate       = useNavigate();
+  const [open, setOpen]   = useState(false);
+  const [user, setUser]   = useState(() => auth.getUser());
+  const [loggedIn, setLoggedIn] = useState(() => auth.isLoggedIn());
+  const ref            = useRef(null);
+
+  // Re-read auth state on every render cycle (storage can change in another tab)
+  useEffect(() => {
+    const sync = () => {
+      setUser(auth.getUser());
+      setLoggedIn(auth.isLoggedIn());
+    };
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
+  }, []);
+
+  // Close on outside click
+  useEffect(() => {
+    if (!open) return;
+    const handler = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, [open]);
+
+  function handleLogout() {
+    logout();
+    setUser(null);
+    setLoggedIn(false);
+    setOpen(false);
+    onNavigate?.();
+    navigate("/");
+  }
+
+  const initials = user?.name
+    ? user.name.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase()
+    : "U";
+
+  if (!loggedIn) {
+    return (
+      <Link
+        to="/auth"
+        onClick={onNavigate}
+        className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3.5 py-2 text-sm font-medium text-white/70 transition-all hover:border-brand-purple/40 hover:bg-brand-purple/10 hover:text-white"
+      >
+        <FiLogIn size={15} />
+        <span className="hidden sm:inline">Sign In</span>
+      </Link>
+    );
+  }
+
+  return (
+    <div ref={ref} className="relative">
+      {/* Avatar button */}
+      <button
+        type="button"
+        onClick={() => setOpen(v => !v)}
+        aria-expanded={open}
+        aria-label="Account menu"
+        className={`flex items-center gap-2 rounded-xl border px-2 py-1.5 transition-all duration-200 ${
+          open
+            ? "border-brand-purple/50 bg-brand-purple/15"
+            : "border-white/10 bg-white/5 hover:border-brand-purple/40 hover:bg-brand-purple/10"
+        }`}
+      >
+        {/* Avatar circle */}
+        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-brand-purple to-brand-blue text-xs font-bold text-white select-none">
+          {initials}
+        </span>
+        {/* Name — desktop only */}
+        <span className="hidden max-w-[90px] truncate text-sm font-medium text-white/80 lg:block">
+          {user?.name?.split(" ")[0] || "Account"}
+        </span>
+        <FiChevronDown
+          size={13}
+          className={`text-muted transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+        />
+      </button>
+
+      {/* Dropdown */}
+      <div
+        className={`absolute right-0 top-full z-50 mt-2.5 w-56 transition-all duration-200 ${
+          open
+            ? "visible translate-y-0 opacity-100"
+            : "invisible translate-y-2 opacity-0 pointer-events-none"
+        }`}
+      >
+        <div className="overflow-hidden rounded-2xl border border-white/10 bg-ink/96 shadow-[0_24px_64px_rgba(0,0,0,0.6)] backdrop-blur-2xl">
+          {/* Top glow */}
+          <div
+            aria-hidden="true"
+            className="h-px w-full"
+            style={{ background: "linear-gradient(90deg,transparent,rgba(168,85,247,0.6),rgba(45,124,255,0.5),transparent)" }}
+          />
+
+          {/* User info */}
+          <div className="px-4 py-3 border-b border-white/6">
+            <p className="text-sm font-semibold text-white truncate">{user?.name || "User"}</p>
+            <p className="text-xs text-muted truncate mt-0.5">{user?.email || ""}</p>
+          </div>
+
+          {/* Menu items */}
+          <div className="p-1.5">
+            <DropItem icon={<FiGrid size={14} />} to="/dashboard" label="My Dashboard" onClick={() => { setOpen(false); onNavigate?.(); }} />
+            <DropItem icon={<FiPackage size={14} />} to="/dashboard" label="My Purchases" onClick={() => { setOpen(false); onNavigate?.(); }} />
+            <DropItem icon={<FiUser size={14} />} to="/dashboard" label="License Keys" onClick={() => { setOpen(false); onNavigate?.(); }} />
+          </div>
+
+          {/* Logout */}
+          <div className="border-t border-white/6 p-1.5">
+            <button
+              onClick={handleLogout}
+              className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm text-red-400 transition-all hover:bg-red-500/10"
+            >
+              <FiLogOut size={14} />
+              Sign Out
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function DropItem({ icon, to, label, onClick }) {
+  return (
+    <Link
+      to={to}
+      onClick={onClick}
+      className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm text-white/65 transition-all hover:bg-white/6 hover:text-white"
+    >
+      <span className="text-brand-purple">{icon}</span>
+      {label}
+    </Link>
   );
 }
 
@@ -320,8 +536,11 @@ export default function VHeader() {
           </ul>
         </div>
 
-        {/* ── Right: CTA button + hamburger ── */}
+        {/* ── Right: Profile + CTA button + hamburger ── */}
         <div className="flex shrink-0 items-center gap-3">
+          {/* Profile / Sign In — always visible */}
+          <ProfileButton />
+
           {button.label && (
             <Button
               {...(isRoute(button.url)
@@ -404,6 +623,9 @@ export default function VHeader() {
                 />
               ))}
             </ul>
+
+            {/* Mobile Profile Section */}
+            <MobileProfileSection onClose={() => setOpen(false)} />
 
             {/* Mobile CTA */}
             {button.label && (

@@ -1,0 +1,1 @@
+import{t as e}from"./index-C98tSMK1.js";import{r as t}from"./slug-DlHPS67q.js";import{r as n,t as r}from"./SectionRenderer-CGnb60j6.js";var i=e();function a(){let{hero:e,sections:a}=t();return(0,i.jsxs)(i.Fragment,{children:[e?.visible!==!1&&e&&(0,i.jsx)(n,{slides:e.slides,options:e.slider}),(0,i.jsx)(r,{sections:a})]})}export{a as default};
